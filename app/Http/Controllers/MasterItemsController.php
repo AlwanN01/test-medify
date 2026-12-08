@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kategori;
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
 
@@ -46,18 +47,22 @@ class MasterItemsController extends Controller
     {
         if ($method == 'new') {
             $item = [];
+            $selectedKategori = [];
         } else {
-            $item = MasterItem::find($id);
+            $item = MasterItem::findOrFail($id);
+            $selectedKategori = $item->kategoris->pluck('id')->toArray();
         }
         $data['item'] = $item;
         $data['method'] = $method;
+        $data['kategoris'] = Kategori::orderBy('nama')->get();
+        $data['selectedKategori'] = $selectedKategori;
 
         return view('master_items.form.index', $data);
     }
 
     public function singleView($kode)
     {
-        $data['data'] = MasterItem::where('kode', $kode)->first();
+        $data['data'] = MasterItem::with('kategoris')->where('kode', $kode)->first();
 
         return view('master_items.single.index', $data);
     }
@@ -82,6 +87,7 @@ class MasterItemsController extends Controller
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
         $data_item->save();
+        $data_item->kategoris()->sync($request->input('kategori_ids', []));
 
         return redirect('master-items');
     }
@@ -123,5 +129,20 @@ class MasterItemsController extends Controller
         $random = rand(0, 4);
 
         return $array[$random];
+    }
+
+    public function downloadExcel(Request $request)
+    {
+        $filters = [
+            'kode' => $request->get('kode'),
+            'nama' => $request->get('nama'),
+            'kategori' => $request->get('kategori'),
+            'hargamin' => $request->get('hargamin'),
+            'hargamax' => $request->get('hargamax'),
+        ];
+
+        $filename = 'Data Items '.date('Y-m-d').'.xlsx';
+
+        return Excel::download(new MasterItemsExport($filters), $filename);
     }
 }
