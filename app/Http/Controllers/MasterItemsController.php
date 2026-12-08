@@ -2,15 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\MasterItemsExport;
 use App\Models\Kategori;
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MasterItemsController extends Controller
 {
     public function index()
     {
         return view('master_items.index.index');
+    }
+
+    // public function export()
+    // {
+    //     return Excel::download(new MasterItemsExport, 'master-items-'.date('Ymd_His').'.xlsx');
+    // }
+    public function export()
+    {
+        $items = MasterItem::orderBy('id')->get();
+        $html = view('master_items.export', compact('items'))->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="master-items-'.date('Ymd_His').'.xls"',
+        ]);
     }
 
     public function search(Request $request)
@@ -35,7 +52,23 @@ class MasterItemsController extends Controller
         if (! empty($hargamax)) {
             $data_search = $data_search->where('harga_beli', '<=', $hargamax);
         }
-        $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
+        // $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
+        $data_search = $data_search
+            ->with('kategoris:id,nama')
+            ->select('id', 'kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')
+            ->orderBy('id')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'kode' => $item->kode,
+                    'nama' => $item->nama,
+                    'jenis' => $item->jenis,
+                    'harga_beli' => $item->harga_beli,
+                    'laba' => $item->laba,
+                    'supplier' => $item->supplier,
+                    'kategori' => $item->kategoris->pluck('nama')->join(', '),
+                ];
+            });
 
         return json_encode([
             'status' => 200,

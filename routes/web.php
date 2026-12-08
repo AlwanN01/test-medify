@@ -39,5 +39,5 @@ Route::get('/kategori/form/{method}/{id?}', [KategoriController::class, 'formVie
 Route::post('/kategori/form/{method}/{id?}', [KategoriController::class, 'formSubmit']);
 Route::get('/kategori/view/{id}', [KategoriController::class, 'singleView']);
 Route::get('/kategori/delete/{id}', [KategoriController::class, 'delete']);
-
+Route::get('/master-items/export', [MasterItemsController::class, 'export']);
 // Route::get('/master-kategori/pdf/{id}', [App\Http\Controllers\MasterKategoriController::class, 'pdf']);
