@@ -14,7 +14,9 @@ class MasterItemsExport implements FromCollection, ShouldAutoSize, WithHeadings,
 
     public function collection()
     {
-        return MasterItem::orderBy('id')->get();
+        // return MasterItem::orderBy('id')->get();
+        return MasterItem::with('kategoris')->orderBy('id')->get();
+
     }
 
     public function headings(): array
@@ -28,7 +30,7 @@ class MasterItemsExport implements FromCollection, ShouldAutoSize, WithHeadings,
 
         return [
             ++$this->no,
-            $item->jenis,            // kategori; kalau banyak: implode(', ', ...)
+            $item->kategoris->pluck('nama')->implode(', '),   // <-- sebelumnya $item->jenis
             $item->nama,
             $item->supplier,
             $item->harga_beli,

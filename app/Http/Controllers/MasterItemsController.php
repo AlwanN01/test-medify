@@ -33,7 +33,7 @@ class MasterItemsController extends Controller
 
     public function export()
     {
-        $items = MasterItem::orderBy('id')->get();
+        $items = MasterItem::with('kategoris')->orderBy('id')->get();
         $html = view('master_items.export', compact('items'))->render();
 
         return response($html, 200, [

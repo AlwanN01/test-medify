@@ -14,7 +14,7 @@
         @foreach($items as $i => $item)
             <tr>
                 <td>{{ $i + 1 }}</td>
-                <td>{{ $item->jenis }}</td>
+                <td>{{ $item->kategoris->pluck('nama')->implode(', ') }}</td>
                 <td>{{ $item->nama }}</td>
                 <td>{{ $item->supplier }}</td>
                 <td>{{ $item->harga_beli }}</td>
