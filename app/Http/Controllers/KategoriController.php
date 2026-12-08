@@ -21,6 +21,23 @@ class KategoriController extends Controller
         return view('kategori.index.index', compact('kategoris'));
     }
 
+    public function show($id)
+    {
+        $kategori = Kategori::with('masterItems')->findOrFail($id);
+
+        return view('kategori.single', compact('kategori'));
+    }
+
+    public function pdf($id)
+    {
+        $kategori = Kategori::with('masterItems')->findOrFail($id);
+        $printedAt = now()->timezone('Asia/Jakarta');
+
+        return Pdf::loadView('kategori.pdf', compact('kategori', 'printedAt'))
+            ->setPaper('a4', 'portrait')
+            ->download('kategori-'.$kategori->kode.'.pdf');
+    }
+
     public function formView($method, $id = 0)
     {
         $item = $method == 'new' ? new Kategori : Kategori::findOrFail($id);

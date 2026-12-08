@@ -6,6 +6,9 @@
             <div class="col-md-8">
                 <div class="form-group mb-2">
                     <a href="{{ url('kategori') }}" class="btn btn-secondary">Kembali ke Daftar Kategori</a>
+                    <a class="btn btn-danger" href="{{ url('kategori/' . $kategori->id . '/pdf') }}">
+                        Download PDF
+                    </a>
                 </div>
                 <div class="card">
                     <div class="card-header">Kategori</div>

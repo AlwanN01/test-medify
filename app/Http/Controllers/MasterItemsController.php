@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Exports\MasterItemsExport;
 use App\Models\Kategori;
 use App\Models\MasterItem;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Facades\Excel;   // <-- tambahkan baris ini
 
 class MasterItemsController extends Controller
 {
@@ -18,7 +19,18 @@ class MasterItemsController extends Controller
     // public function export()
     // {
     //     return Excel::download(new MasterItemsExport, 'master-items-'.date('Ymd_His').'.xlsx');
-    // }
+    // }\
+    public function singlePdf($kode)
+    {
+        $item = MasterItem::with('kategoris')->where('kode', $kode)->firstOrFail();
+        $hargaJual = round($item->harga_beli + $item->harga_beli * $item->laba / 100);
+        $printedAt = now()->timezone('Asia/Jakarta');
+
+        return Pdf::loadView('master_items.single.pdf', compact('item', 'hargaJual', 'printedAt'))
+            ->setPaper('a4', 'portrait')
+            ->download('master-item-'.$item->kode.'.pdf');
+    }
+
     public function export()
     {
         $items = MasterItem::orderBy('id')->get();

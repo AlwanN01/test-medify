@@ -31,7 +31,8 @@ Route::post('/master-items/form/{method}/{id?}', [MasterItemsController::class, 
 
 Route::get('/master-items/view/{kode}', [MasterItemsController::class, 'singleView']);
 Route::get('/master-items/delete/{id}', [MasterItemsController::class, 'delete']);
-
+Route::get('/master-items/export', [MasterItemsController::class, 'export']);
+Route::get('/master-items/view/{kode}/pdf', [MasterItemsController::class, 'singlePdf']);
 Route::get('/master-items/update-random-data', [MasterItemsController::class, 'updateRandomData']);
 
 Route::get('/kategori', [KategoriController::class, 'index']);
@@ -39,5 +40,5 @@ Route::get('/kategori/form/{method}/{id?}', [KategoriController::class, 'formVie
 Route::post('/kategori/form/{method}/{id?}', [KategoriController::class, 'formSubmit']);
 Route::get('/kategori/view/{id}', [KategoriController::class, 'singleView']);
 Route::get('/kategori/delete/{id}', [KategoriController::class, 'delete']);
-Route::get('/master-items/export', [MasterItemsController::class, 'export']);
-// Route::get('/master-kategori/pdf/{id}', [App\Http\Controllers\MasterKategoriController::class, 'pdf']);
+Route::get('/kategori/{id}', [KategoriController::class, 'show']);
+Route::get('/kategori/{id}/pdf', [KategoriController::class, 'pdf']);

@@ -13,6 +13,6 @@ class MasterItem extends Model
 
     public function kategoris()
     {
-        return $this->belongsToMany(Kategori::class, 'kategori_master_item');
+        return $this->belongsToMany(Kategori::class, 'kategori_master_item')->withTimestamps();
     }
 }
