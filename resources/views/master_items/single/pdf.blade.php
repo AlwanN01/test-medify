@@ -51,7 +51,14 @@
     </footer>
 
     <h2>Detail Master Item</h2>
+    @php
+        $path = $item->foto ? storage_path('app/public/' . $item->foto) : null;
+    @endphp
 
+    @if($path && file_exists($path))
+        <img src="data:{{ mime_content_type($path) }};base64,{{ base64_encode(file_get_contents($path)) }}"
+            style="max-width: 200px; max-height: 200px; margin-bottom: 15px;">
+    @endif
     <table class="detail">
         <tr>
             <th>Kode</th>
