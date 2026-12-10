@@ -7,7 +7,8 @@ use App\Models\Kategori;
 use App\Models\MasterItem;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;   // <-- tambahkan baris ini
+use Illuminate\Support\Facades\Storage;   // <-- tambahkan baris ini
+use Maatwebsite\Excel\Facades\Excel;
 
 class MasterItemsController extends Controller
 {
@@ -58,11 +59,11 @@ class MasterItemsController extends Controller
             $data_search = $data_search->where('nama', 'LIKE', '%'.$nama.'%');
         }
         // if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin)->where('harga_beli', '<=', $hargamax);
-        if (! empty($hargamin)) {
-            $data_search = $data_search->where('harga_beli', '>=', $hargamin);
+        if ($request->filled('hargamin')) {
+            $data_search->where('harga_beli', '>=', $request->hargamin);
         }
-        if (! empty($hargamax)) {
-            $data_search = $data_search->where('harga_beli', '<=', $hargamax);
+        if ($request->filled('hargamax')) {
+            $data_search->where('harga_beli', '<=', $request->hargamax);
         }
         // $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
         $data_search = $data_search
@@ -114,6 +115,9 @@ class MasterItemsController extends Controller
 
     public function formSubmit(Request $request, $method, $id = 0)
     {
+        $request->validate([
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
         if ($method == 'new') {
             $data_item = new MasterItem;
             $kode = MasterItem::count('id');
@@ -131,6 +135,12 @@ class MasterItemsController extends Controller
         $data_item->kode = $kode;
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
+        if ($request->hasFile('foto')) {
+            if ($data_item->foto) {
+                Storage::disk('public')->delete($data_item->foto);
+            }
+            $data_item->foto = $request->file('foto')->store('master-items', 'public');
+        }
         $data_item->save();
         $data_item->kategoris()->sync($request->input('kategori_ids', []));
 

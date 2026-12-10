@@ -1,5 +1,8 @@
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
     @csrf
+    @if($errors->any())
+        <div class="alert alert-danger">{{ $errors->first() }}</div>
+    @endif
     @if($method == 'edit')
         <div class="form-group">
             <label>Kode Barang</label>
@@ -57,6 +60,13 @@
             @endforeach
         </select>
         <small class="text-muted">Tahan Ctrl/Cmd untuk memilih lebih dari satu</small>
+    </div>
+    <div class="form-group">
+        <label>Foto</label>
+        @if(!empty($item->foto))
+            <div><img src="{{ asset('storage/' . $item->foto) }}" width="120" class="mb-2"></div>
+        @endif
+        <input type="file" class="form-control" name="foto" accept="image/jpeg,image/png,image/webp">
     </div>
     <button class="btn btn-primary mt-3">Submit</button>
 

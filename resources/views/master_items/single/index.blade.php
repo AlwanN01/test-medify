@@ -47,6 +47,17 @@
                                 <td>:</td>
                                 <td>{{ $data->kategoris->pluck('nama')->join(', ') ?: '-' }}</td>
                             </tr>
+                            <tr>
+                                <th>Foto</th>
+                                <td>:</td>
+                                <td>
+                                    @if($data->foto)
+                                        <img src="{{ asset('storage/' . $data->foto) }}" width="200">
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
                         </table>
                         <a class="btn btn-info" href="{{url('master-items/form/edit')}}/{{$data->id}}">Edit</a>
                         <a class="btn btn-success" href="{{url('master-items/view')}}/{{$data->kode}}/pdf">Download PDF</a>
