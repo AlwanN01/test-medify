@@ -95,7 +95,8 @@ class MasterItemsController extends Controller
             $item = [];
             $selectedKategori = [];
         } else {
-            $item = MasterItem::findOrFail($id);
+            // $item = MasterItem::findOrFail($id);
+            $item = MasterItem::with('kategoris')->findOrFail($id); // eager loading
             $selectedKategori = $item->kategoris->pluck('id')->toArray();
         }
         $data['item'] = $item;
